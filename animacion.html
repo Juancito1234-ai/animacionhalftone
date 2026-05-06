@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #1a1a1a; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const COLS = 40;
+  const ROWS = 25;
+  const cellW = W / COLS;
+  const cellH = H / ROWS;
+  let t = 0;
+
+  function noise(x, y, t) {
+    return Math.sin(x * 0.4 + t * 0.7) * Math.cos(y * 0.3 - t * 0.5) * 0.5
+         + Math.sin((x + y) * 0.2 + t * 1.1) * 0.3
+         + Math.cos(x * 0.15 - y * 0.25 + t * 0.9) * 0.2;
+  }
+
+  function grunge(x, y) {
+    return (Math.sin(x * 13.7 + y * 7.3) * 0.5 + 0.5) * 0.4;
+  }
+
+  function draw() {
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(0, 0, W, H);
+
+    for (let col = 0; col < COLS; col++) {
+      for (let row = 0; row < ROWS; row++) {
+        const cx = col * cellW + cellW / 2;
+        const cy = row * cellH + cellH / 2;
+
+        const n = noise(col, row, t);
+        const g = grunge(col, row);
+        const value = Math.max(0, Math.min(1, (n + 1) / 2 + g));
+
+        const maxR = Math.min(cellW, cellH) * 0.48;
+        const r = value * maxR;
+        const alpha = 0.4 + value * 0.6;
+        const grayVal = Math.floor(80 + value * 175);
+        const flicker = Math.random() < 0.005;
+
+        if (r > 0.5) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = flicker
+            ? `rgba(255, 220, 180, ${alpha})`
+            : `rgba(${grayVal}, ${grayVal}, ${grayVal}, ${alpha})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    // Efecto grunge con líneas aleatorias
+    ctx.fillStyle = 'rgba(0,0,0,0.03)';
+    for (let i = 0; i < 80; i++) {
+      ctx.fillRect(Math.random() * W, Math.random() * H,
+                   Math.random() * 3 + 0.5, Math.random() * 60 + 10);
+    }
+
+    t += 0.018;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+</script>
+</body>
+</html>
